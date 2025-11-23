@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # Bot de WhatsApp con FastAPI
+  whatsapp-bot:
+    build: .
+    container_name: whatsapp-bot
+    ports:
+      - "8000:8000"
+    environment:
+      - API_URL=${API_URL:-http://whatsapp-api:3000/api/sendText}
+      - API_KEY=${API_KEY:-81a825e27a72433896d81ca1ee9d3d4c}
+      - SESSION_NAME=${SESSION_NAME:-default}
+      - WEBHOOK_URL=${WEBHOOK_URL:-/webhook}
+      - PORT=8000
+    depends_on:
+      - whatsapp-api
+    networks:
+      - whatsapp-network
+    restart: unless-stopped
+
+  # Servicio de WhatsApp API (WAHA)
+  # Descomenta esto si quieres ejecutar tu propia instancia de WAHA
+  whatsapp-api:
+    image: devlikeapro/waha:latest
+    container_name: whatsapp-api
+    ports:
+      - "3000:3000"
+    environment:
+      - WAHA_API_KEY=${API_KEY:-81a825e27a72433896d81ca1ee9d3d4c}
+    volumes:
+      - whatsapp-data:/app/.sessions
+    networks:
+      - whatsapp-network
+    restart: unless-stopped
+
+networks:
+  whatsapp-network:
+    driver: bridge
+
+volumes:
+  whatsapp-data:
